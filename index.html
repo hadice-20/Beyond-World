@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeyondWorld — Dija Noiré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0910; --bg-soft:#120e18; --card:#181220; --card-edge:#2a2032;
+    --gold:#c9a769; --gold-bright:#e6cd94; --wine:#7a2230;
+    --parchment:#ece3d0; --muted:#9c9188; --shadow:rgba(0,0,0,0.55);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--parchment);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;}
+  h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;}
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--gold);color:#0b0910;}
+
+  .hero{
+    position:relative;min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:2rem;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(122,34,48,0.18), transparent 60%),
+      radial-gradient(ellipse at 50% 90%, rgba(201,167,105,0.08), transparent 55%),
+      var(--bg);
+  }
+  .dust{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .mote{position:absolute;width:3px;height:3px;background:var(--gold);border-radius:50%;opacity:0.5;animation:drift linear infinite;}
+  @keyframes drift{0%{transform:translateY(10vh) translateX(0);opacity:0;}10%{opacity:0.6;}90%{opacity:0.3;}100%{transform:translateY(-110vh) translateX(30px);opacity:0;}}
+  .eyebrow{letter-spacing:0.45em;text-transform:uppercase;font-size:0.7rem;color:var(--gold);margin-bottom:1.6rem;font-weight:500;}
+  .hero h1{font-size:clamp(3rem,9vw,6.5rem);font-weight:600;color:var(--parchment);line-height:1;position:relative;display:inline-block;}
+  .hero h1::after{content:'';display:block;width:70%;height:1px;margin:0.9rem auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .hero .tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.1rem,2.2vw,1.5rem);color:var(--muted);margin-top:1.6rem;max-width:32rem;}
+  .hero .byline{margin-top:0.9rem;letter-spacing:0.2em;font-size:0.8rem;text-transform:uppercase;color:var(--gold-bright);}
+  .scroll-cue{position:absolute;bottom:2.5rem;display:flex;flex-direction:column;align-items:center;gap:0.5rem;color:var(--muted);font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;}
+  .scroll-cue .line{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+
+  .books-section{padding:7rem 6vw 6rem;background:var(--bg-soft);}
+  .section-head{text-align:center;margin-bottom:4rem;}
+  .section-head h2{font-size:clamp(2rem,4vw,3rem);font-weight:600;}
+  .books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2.8rem 2rem;max-width:1200px;margin:0 auto;}
+  .state-msg{text-align:center;color:var(--muted);grid-column:1/-1;padding:2rem;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;}
+  .book-card{cursor:pointer;perspective:1000px;}
+  .book-cover{position:relative;aspect-ratio:2/3;border-radius:2px;border:1px solid var(--card-edge);box-shadow:0 18px 30px -14px var(--shadow);overflow:hidden;transition:transform 0.45s cubic-bezier(.2,.9,.3,1), box-shadow 0.45s ease;display:flex;align-items:flex-end;background-size:cover;background-position:center;}
+  .book-card:hover .book-cover{transform:translateY(-10px) rotate(-1.5deg);box-shadow:0 28px 45px -16px var(--shadow), 0 0 0 1px var(--gold);}
+  .book-cover .spine-glow{position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--gold-bright),var(--wine));opacity:0.85;}
+  .book-cover .cover-fill{position:absolute;inset:0;background:linear-gradient(160deg,var(--card),#0d0a13 70%);}
+  .book-cover .cover-text{position:relative;z-index:2;padding:1.4rem 1.1rem 1.2rem 1.6rem;width:100%;background:linear-gradient(0deg,rgba(0,0,0,0.75),transparent 80%);}
+  .book-cover .cover-text .title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--parchment);line-height:1.15;}
+  .book-cover .cover-text .genre{display:inline-block;margin-top:0.5rem;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-bright);}
+  .book-meta{margin-top:0.9rem;text-align:center;font-size:0.8rem;color:var(--muted);}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(6,4,9,0.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:2rem;}
+  .modal-backdrop.open{display:flex;}
+  .modal-box{background:var(--card);border:1px solid var(--card-edge);max-width:800px;width:100%;max-height:88vh;overflow-y:auto;display:grid;grid-template-columns:260px 1fr;box-shadow:0 40px 80px -20px rgba(0,0,0,0.7);transform:scale(0.92) rotateY(-6deg);opacity:0;transition:transform 0.4s cubic-bezier(.2,.9,.3,1), opacity 0.4s ease;}
+  .modal-backdrop.open .modal-box{transform:scale(1) rotateY(0);opacity:1;}
+  .modal-cover{aspect-ratio:2/3;background-size:cover;background-position:center;position:relative;border-right:1px solid var(--card-edge);}
+  .modal-cover .cover-fill{position:absolute;inset:0;background:linear-gradient(160deg,var(--card),#0d0a13 70%);}
+  .modal-cover .spine-glow{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(var(--gold-bright),var(--wine));}
+  .modal-cover .cover-text{position:absolute;bottom:0;left:0;right:0;padding:1.4rem;background:linear-gradient(0deg,rgba(0,0,0,0.8),transparent 85%);z-index:2;}
+  .modal-cover .cover-text .title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;}
+  .modal-body{padding:2.2rem 2.2rem 2rem;position:relative;}
+  .modal-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;}
+  .modal-close:hover{color:var(--gold-bright);}
+  .modal-body .genre-tag{display:inline-block;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-bright);border:1px solid var(--gold);padding:0.3rem 0.7rem;border-radius:20px;margin-bottom:1rem;}
+  .modal-body h3{font-size:2rem;margin-bottom:0.3rem;}
+  .modal-body .author{font-size:0.85rem;color:var(--muted);margin-bottom:1.2rem;}
+  .modal-body .blurb{font-size:0.95rem;line-height:1.7;color:var(--parchment);margin-bottom:1.3rem;}
+  .modal-body .sample-label{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;}
+  .modal-body .sample{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--muted);border-left:2px solid var(--wine);padding-left:1rem;margin-bottom:1.8rem;line-height:1.6;font-size:1.02rem;}
+  .buy-btn{display:inline-block;background:linear-gradient(90deg,var(--gold),var(--gold-bright));color:#1a1210;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;font-size:0.8rem;padding:0.9rem 2rem;border-radius:2px;transition:transform 0.25s ease, box-shadow 0.25s ease;border:none;cursor:pointer;}
+  .buy-btn:hover{transform:translateY(-2px);box-shadow:0 10px 25px -8px rgba(201,167,105,0.5);}
+
+  .feedback-section{padding:6rem 6vw;text-align:center;background:var(--bg);border-top:1px solid var(--card-edge);}
+  .feedback-form{max-width:520px;margin:2.5rem auto 0;display:flex;flex-direction:column;gap:1.1rem;}
+  .feedback-form input, .feedback-form textarea{background:var(--bg-soft);border:1px solid var(--card-edge);color:var(--parchment);padding:0.9rem 1rem;font-family:'Jost',sans-serif;font-size:0.9rem;border-radius:2px;resize:none;}
+  .feedback-form input:focus, .feedback-form textarea:focus{outline:none;border-color:var(--gold);}
+  .feedback-form textarea{min-height:120px;}
+  .feedback-form button{align-self:center;margin-top:0.5rem;}
+  .feedback-note{margin-top:1.2rem;font-size:0.8rem;color:var(--muted);display:none;}
+  .feedback-note.show{display:block;}
+
+  footer{padding:3rem 6vw 2.5rem;text-align:center;background:var(--bg-soft);border-top:1px solid var(--card-edge);}
+  footer .brand{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold-bright);margin-bottom:1rem;}
+  .socials{display:flex;justify-content:center;gap:1.6rem;margin-bottom:1.4rem;}
+  .socials a{color:var(--muted);font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid transparent;padding-bottom:2px;transition:color 0.25s, border-color 0.25s;}
+  .socials a:hover{color:var(--gold-bright);border-color:var(--gold);}
+  footer .copy{font-size:0.7rem;color:#5f574f;letter-spacing:0.05em;}
+
+  @media(max-width:640px){.modal-box{grid-template-columns:1fr;}.modal-cover{aspect-ratio:16/9;border-right:none;border-bottom:1px solid var(--card-edge);}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="dust" id="dust"></div>
+  <div class="eyebrow">An Imprint of Quiet Obsessions</div>
+  <h1>Beyond World</h1>
+  <p class="tagline"> Dive into dark thrillers, haunting mysteries, and unforgettable worlds where every page pulls you deeper into the unknown.</p>
+  <p class="byline">Dija Noiré</p>
+  <div class="scroll-cue"><span>The Collection</span><span class="line"></span></div>
+</header>
+
+<section class="books-section" id="books">
+  <div class="section-head">
+    <div class="eyebrow">Bound &amp; Waiting</div>
+    <h2>The Collection</h2>
+  </div>
+  <div class="books-grid" id="booksGrid">
+    <p class="state-msg">Loading books…</p>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <div class="modal-cover" id="modalCover">
+      <div class="cover-fill" id="modalCoverFill"></div>
+      <div class="spine-glow"></div>
+      <div class="cover-text"><div class="title" id="modalCoverTitle"></div></div>
+    </div>
+    <div class="modal-body">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      <span class="genre-tag" id="modalGenre"></span>
+      <h3 id="modalTitle"></h3>
+      <div class="author" id="modalAuthor"></div>
+      <p class="blurb" id="modalBlurb"></p>
+      <div class="sample-label">Sample</div>
+      <p class="sample" id="modalSample"></p>
+      <a href="#" class="buy-btn" id="modalBuy" target="_blank" rel="noopener">Buy Now</a>
+    </div>
+  </div>
+</div>
+
+<section class="feedback-section" id="feedback">
+  <div class="eyebrow">Tell Dija</div>
+  <h2>Feedback</h2>
+  <form class="feedback-form" id="feedbackForm">
+    <input type="text" id="fbName" placeholder="Your name" required>
+    <input type="email" id="fbEmail" placeholder="Your email (optional)">
+    <textarea id="fbMessage" placeholder="What did you think?" required></textarea>
+    <button type="submit" class="buy-btn">Send</button>
+  </form>
+  <p class="feedback-note" id="feedbackNote"></p>
+</section>
+
+<footer>
+  <div class="brand">BeyondWorld</div>
+  <div class="socials">
+    <a href="https://www.instagram.com/b_world.writes?igsh=MWhkZmhuZXUzdm1mNg==" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://pin.it/4FTQ7hyXJ" target="_blank" rel="noopener">Pinterest</a>
+  </div>
+  <div class="copy">&copy; <span id="year"></span> Dija Noire. All stories reserved.</div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+/* =========================================================
+   PASTE YOUR OWN SUPABASE PROJECT DETAILS HERE
+   Found in: Supabase Dashboard > Project Settings > API
+========================================================= */
+const SUPABASE_URL = "https://eknltnteutamrhkzbmmy.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrbmx0bnRldXRhbXJoa3pibW15Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxNTUxNTQsImV4cCI6MjA5ODczMTE1NH0.1_TMr0RbPlGkVJyzNmQZ-MEqDpuhjsJEqTEpaaoqtTo";
+/* ========================================================= */
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Dust particles
+const dustEl = document.getElementById('dust');
+for(let i=0;i<18;i++){
+  const m = document.createElement('span');
+  m.className='mote';
+  m.style.left = Math.random()*100+'%';
+  m.style.animationDuration = (10+Math.random()*14)+'s';
+  m.style.animationDelay = (Math.random()*10)+'s';
+  dustEl.appendChild(m);
+}
+
+let books = [];
+const grid = document.getElementById('booksGrid');
+
+async function loadBooks(){
+  const { data, error } = await supabase
+    .from('books')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if(error){
+    grid.innerHTML = `<p class="state-msg">Could not load books right now. (${error.message})</p>`;
+    return;
+  }
+  books = data || [];
+  if(books.length === 0){
+    grid.innerHTML = `<p class="state-msg">No books have been added yet — check back soon.</p>`;
+    return;
+  }
+  renderBooks();
+}
+
+function renderBooks(){
+  grid.innerHTML = '';
+  books.forEach((b, i) => {
+    const card = document.createElement('div');
+    card.className = 'book-card';
+    card.innerHTML = `
+      <div class="book-cover" style="${b.cover_image ? `background-image:url('${b.cover_image}')` : ''}">
+        ${!b.cover_image ? '<div class="cover-fill"></div>' : ''}
+        <div class="spine-glow"></div>
+        <div class="cover-text">
+          <div class="title">${b.title}</div>
+          <span class="genre">${b.genre}</span>
+        </div>
+      </div>
+      <div class="book-meta">Dija Noiré</div>
+    `;
+    card.addEventListener('click', () => openModal(i));
+    grid.appendChild(card);
+  });
+}
+
+const backdrop = document.getElementById('modalBackdrop');
+function openModal(i){
+  const b = books[i];
+  document.getElementById('modalCoverTitle').textContent = b.title;
+  document.getElementById('modalCover').style.backgroundImage = b.cover_image ? `url('${b.cover_image}')` : '';
+  document.getElementById('modalCoverFill').style.display = b.cover_image ? 'none' : 'block';
+  document.getElementById('modalGenre').textContent = b.genre;
+  document.getElementById('modalTitle').textContent = b.title;
+  document.getElementById('modalAuthor').textContent = 'by Dija Noiré';
+  document.getElementById('modalBlurb').textContent = b.blurb;
+  document.getElementById('modalSample').textContent = b.sample;
+  document.getElementById('modalBuy').href = b.amazon_link;
+  backdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  backdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e) => { if(e.target === backdrop) closeModal(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModal(); });
+
+// Feedback form — saves directly into the "feedback" table
+document.getElementById('feedbackForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const note = document.getElementById('feedbackNote');
+  const payload = {
+    name: document.getElementById('fbName').value.trim(),
+    email: document.getElementById('fbEmail').value.trim() || null,
+    message: document.getElementById('fbMessage').value.trim()
+  };
+  const { error } = await supabase.from('feedback').insert(payload);
+  note.classList.add('show');
+  if(error){
+    note.textContent = "Something went wrong sending your feedback. Please try again.";
+  } else {
+    note.textContent = "Thank you — your words have been received.";
+    this.reset();
+  }
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+loadBooks();
+</script>
+</body>
+</html>
